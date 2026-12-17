@@ -26,6 +26,7 @@ export default {
       fontFamily: {
         sans: ["Plus Jakarta Sans", "Inter", "system-ui", "sans-serif"],
         display: ["Nunito", "Inter", "system-ui", "sans-serif"],
+        devanagari: ["Noto Sans Devanagari", "Plus Jakarta Sans", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -146,6 +147,14 @@ export default {
           "0%": { backgroundPosition: "-200% 0" },
           "100%": { backgroundPosition: "200% 0" },
         },
+        glowPulse: {
+          "0%, 100%": {
+            boxShadow: "0 0 0 0 rgba(47,107,255,0.15), 0 8px 24px rgba(109,40,217,0.08)",
+          },
+          "50%": {
+            boxShadow: "0 0 0 6px rgba(47,107,255,0.06), 0 10px 32px rgba(109,40,217,0.22)",
+          },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -160,6 +169,7 @@ export default {
         "bounce-gentle": "bounce-gentle 2s ease-in-out infinite",
         "pulse-subtle": "pulse-subtle 3s ease-in-out infinite",
         shimmer: "shimmer 2s linear infinite",
+        "glow-pulse": "glowPulse 3.4s ease-in-out infinite",
       },
       boxShadow: {
         glow: "0 0 40px hsl(var(--brand-start) / 0.3)",

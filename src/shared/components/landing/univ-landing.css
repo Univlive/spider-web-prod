@@ -1,0 +1,78 @@
+/* ── Scoped styles for the converted UnivLanding home page ─────────────── */
+.univ-landing {
+  --univ-brand: #2f6bff;
+  --univ-brand-deep: #6d28d9;
+  --univ-ink: #14142b;
+  --univ-muted: #5c6478;
+  --univ-canvas: #f6f4fb;
+  --univ-line: #e7e3f4;
+
+  position: relative;
+  background-color: var(--univ-canvas);
+  color: var(--univ-ink);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  overflow-x: clip;
+}
+
+/* Faint paper grain scoped only to the home landing container */
+.univ-landing::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .univ-landing *,
+  .univ-landing *::before,
+  .univ-landing *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Hindi display gradient ────────────────────────────────────────────── */
+@keyframes univGradientPan {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.univ-landing .text-hindi {
+  background-image: linear-gradient(110deg, #6d28d9 0%, #2f6bff 42%, #7c3aed 72%, #4f46e5 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: univGradientPan 7s ease infinite;
+}
+
+/* ── Landing background grid & utility helpers ─────────────────────────── */
+.univ-landing .grid-overlay-light {
+  background-image:
+    linear-gradient(rgba(79, 70, 229, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79, 70, 229, 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse at 50% 30%, black 15%, transparent 72%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 30%, black 15%, transparent 72%);
+}
+
+.univ-landing .no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.univ-landing .no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
