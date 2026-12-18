@@ -16,6 +16,10 @@
       "source": "/api/admin/assign-pickup",
       "destination": "https://drippr-seller-serverless.vercel.app/api/admin/assign-pickup"
     },
+    {
+      "source": "/api/contact",
+      "destination": "/api/imagekit-auth?action=contact"
+    },
 
     { "source": "/((?!api(?:/|$)).*)", "destination": "/index.html" }
   ]

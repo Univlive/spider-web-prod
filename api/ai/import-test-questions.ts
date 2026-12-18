@@ -16,7 +16,7 @@ export const config = {
 
 // NOTE: GoogleGenerativeAI is lazy-loaded to prevent module load crashes
 // Type imports are OK at top-level since they're erased at runtime
-import type { GenerationConfig } from "@google/generative-ai";
+import type { GenerationConfig } from "@google-cloud/vertexai";
 import { normalizeImportedItem, type ImportedQuestionItem } from "../_lib/pdfQuestionImport.js";
 import {
   initializeStreaming,
@@ -67,6 +67,7 @@ type GeminiMcqItem = {
 
 type GeminiResponse = {
   items: GeminiMcqItem[];
+  tokensUsed?: number;
 };
 
 // ---------------------------------------------------------------------------

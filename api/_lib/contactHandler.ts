@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import nodemailer from "nodemailer";
-import { sendDiscordEmbed } from "./_lib/discordLogger.js";
+import { sendDiscordEmbed } from "./discordLogger.js";
 
 function escapeHtml(value: string): string {
   return value
@@ -33,7 +33,7 @@ function buildTransporter() {
   });
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export async function handleContactSubmission(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
@@ -99,7 +99,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(500).json({ error: "Failed to send email notification." });
   }
 
-  // Best-effort Discord notification if configured
   void sendDiscordEmbed("info", `New Interest Form — ${institution}`, [
     { name: "Name", value: name, inline: true },
     { name: "Institution", value: institution, inline: true },
