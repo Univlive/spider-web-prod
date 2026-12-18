@@ -118,9 +118,8 @@ export function Hero() {
             }}
             className="mt-6 max-w-xl text-[2.35rem] font-extrabold leading-[1.06] tracking-tight text-[#14142B] sm:text-5xl md:text-6xl lg:text-[4rem]"
           >
-            CUET Test Series &amp; Platform{" "}
+            CUET Test Series &amp; Platform for your{" "}
             <span className="mt-1 block">
-              for your{" "}
               <span lang="hi" className="text-hindi font-devanagari">
                 “कोचिंग सेंटर”
               </span>
