@@ -168,7 +168,7 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col gap-2 border-t border-[#E7E3F4] pt-6 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Univ. CUET test series for coaching centers.</p>
+          <p>© {new Date().getFullYear()} PrepareKaro. CUET test series for coaching centers.</p>
           <p>Built for faculty, batches, and the students they send forward.</p>
         </div>
       </div>

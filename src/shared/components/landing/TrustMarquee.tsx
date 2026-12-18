@@ -1,41 +1,99 @@
 import { motion, useReducedMotion } from "framer-motion";
 
-const institutes = [
+type InstituteLogo = {
+  name: string;
+  alt: string;
+  src: string;
+  frame: string;
+  dark?: boolean;
+};
+
+const institutes: InstituteLogo[] = [
   {
     name: "Parmeet Singh Classes",
+    alt: "Parmeet Singh Classes",
     src: "/institute1_logo.jpeg",
-    width: 554,
-    height: 554,
     frame: "rounded-full",
-    dark: false,
   },
   {
     name: "CA Neha's Economics Classes",
+    alt: "CA Neha's Economics Classes",
     src: "/institute2_logo.jpeg",
-    width: 656,
-    height: 200,
     frame: "rounded-xl",
-    dark: false,
   },
   {
     name: "Adhyayanam Academy",
+    alt: "Adhyayanam Academy",
     src: "/institute3_logo.jpeg",
-    width: 299,
-    height: 115,
     frame: "rounded-xl",
     dark: true,
   },
   {
     name: "SRT Coaching",
+    alt: "SRT Coaching",
     src: "/institute4_logo.jpg",
-    width: 798,
-    height: 636,
     frame: "rounded-xl",
-    dark: false,
   },
-] as const;
+  {
+    name: "Aryans Institute of Education",
+    alt: "Aryans Institute of Education",
+    src: "/institute4_logo.jpeg",
+    frame: "rounded-full",
+  },
+  {
+    name: "Saify Education Academy",
+    alt: "Saify Education Academy",
+    src: "/institute5_logo.jpeg",
+    frame: "rounded-xl",
+  },
+  {
+    name: "Future Pioneers",
+    alt: "Building Future Pioneers",
+    src: "/institute6_logo.jpeg",
+    frame: "rounded-xl",
+  },
+  {
+    name: "Partner Institute",
+    alt: "Partner Coaching Institute",
+    src: "/institute7_logo.jpeg",
+    frame: "rounded-xl",
+  },
+  {
+    name: "HumanitiesPro",
+    alt: "HumanitiesPro",
+    src: "/institute8_logo.jpeg",
+    frame: "rounded-xl",
+  },
+  {
+    name: "Commerce Brothers",
+    alt: "Commerce Brothers",
+    src: "/institute9_logo.jpeg",
+    frame: "rounded-xl",
+  },
+];
 
-const EASE = [0.22, 1, 0.36, 1] as const;
+function InstituteCard({ item }: { item: InstituteLogo }) {
+  return (
+    <div className="group flex h-[154px] w-[190px] shrink-0 flex-col items-center justify-between rounded-2xl border border-[#E7E3F4] bg-white/95 p-4 shadow-[0_10px_28px_rgba(30,27,75,0.05)] backdrop-blur transition-transform duration-300 hover:-translate-y-1 sm:h-[168px] sm:w-[216px] sm:p-5">
+      <div
+        className={`flex h-20 w-full items-center justify-center overflow-hidden sm:h-24 ${
+          item.dark ? "rounded-xl bg-[#09090B] px-3 py-2" : "px-1"
+        }`}
+      >
+        <img
+          src={item.src}
+          alt={item.alt}
+          loading="lazy"
+          decoding="async"
+          className={`max-h-full w-auto max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.04] ${item.frame}`}
+        />
+      </div>
+      <p className="mt-3 line-clamp-1 text-center text-xs font-semibold tracking-tight text-slate-600 sm:text-[13px]">
+        {item.name}
+      </p>
+    </div>
+  );
+}
 
 export function TrustMarquee() {
   const reduce = useReducedMotion();
@@ -63,54 +121,39 @@ export function TrustMarquee() {
           </p>
           <span className="hidden h-px w-16 bg-gradient-to-l from-transparent to-slate-300 sm:block" />
         </div>
-
-        <motion.div
-          className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-4"
-          initial={reduce ? false : "hidden"}
-          whileInView="show"
-          viewport={{ once: true, margin: "-40px" }}
-          variants={{
-            hidden: {},
-            show: { transition: { staggerChildren: 0.08 } },
-          }}
-        >
-          {institutes.map((item) => (
-            <motion.div
-              key={item.src}
-              variants={{
-                hidden: { opacity: 0, y: 18 },
-                show: {
-                  opacity: 1,
-                  y: 0,
-                  transition: { duration: 0.55, ease: EASE },
-                },
-              }}
-              whileHover={reduce ? undefined : { y: -4 }}
-              transition={{ type: "spring", stiffness: 280, damping: 22 }}
-              className="group flex flex-col items-center justify-between rounded-2xl border border-[#E7E3F4] bg-white/95 p-4 shadow-[0_10px_28px_rgba(30,27,75,0.05)] backdrop-blur sm:p-5"
-            >
-              <div
-                className={`flex h-20 w-full items-center justify-center overflow-hidden sm:h-24 ${
-                  item.dark ? "rounded-xl bg-[#09090B] px-3 py-2" : "px-1"
-                }`}
-              >
-                <img
-                  src={item.src}
-                  alt={item.name}
-                  width={item.width}
-                  height={item.height}
-                  loading="lazy"
-                  decoding="async"
-                  className={`max-h-full w-auto max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.03] ${item.frame}`}
-                />
-              </div>
-              <p className="mt-3 text-center text-xs font-semibold tracking-tight text-slate-600 sm:text-[13px]">
-                {item.name}
-              </p>
-            </motion.div>
-          ))}
-        </motion.div>
       </div>
+
+      {reduce ? (
+        <div className="relative mx-auto grid max-w-6xl grid-cols-2 gap-4 px-5 sm:grid-cols-3 md:grid-cols-5 md:px-8">
+          {institutes.map((item) => (
+            <InstituteCard key={item.src} item={item} />
+          ))}
+        </div>
+      ) : (
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-40px" }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className="trust-marquee-viewport relative mx-auto max-w-[1440px] overflow-hidden py-2"
+        >
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-[#F6F4FB] to-transparent md:w-24" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-[#F6F4FB] to-transparent md:w-24" />
+
+          <div className="trust-marquee-track gap-4 sm:gap-5">
+            <div className="flex shrink-0 gap-4 sm:gap-5">
+              {institutes.map((item) => (
+                <InstituteCard key={item.src} item={item} />
+              ))}
+            </div>
+            <div className="flex shrink-0 gap-4 sm:gap-5" aria-hidden="true">
+              {institutes.map((item) => (
+                <InstituteCard key={`dup-${item.src}`} item={item} />
+              ))}
+            </div>
+          </div>
+        </motion.div>
+      )}
     </section>
   );
 }

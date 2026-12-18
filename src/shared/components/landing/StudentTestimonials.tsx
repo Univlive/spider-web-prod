@@ -1,7 +1,28 @@
-import { useRef } from "react";
-import { motion } from "framer-motion";
+import { useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { Reveal } from "@shared/components/landing/ui/Reveal";
+import {
+  TestimonialVideoCard,
+  type TestimonialVideoItem,
+} from "@shared/components/landing/ui/TestimonialVideoCard";
+
+const studentVideos: TestimonialVideoItem[] = [
+  {
+    id: "student-video-1",
+    title: "CUET Aspirant — Student Review",
+    subtitle: "Real CBT practice & exam-day confidence",
+    src: "/studentreview1_video.mp4#t=0.001",
+    wash: "from-violet-500 via-purple-600 to-indigo-600",
+  },
+  {
+    id: "student-video-2",
+    title: "Batch Student — Score & Rank Review",
+    subtitle: "Analytics & all-India rank tracking",
+    src: "/studentreview2_video.mp4#t=0.001",
+    wash: "from-blue-500 via-indigo-500 to-violet-600",
+  },
+];
 
 const reviews = [
   {
@@ -57,7 +78,9 @@ const reviews = [
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function StudentTestimonials() {
+  const reduce = useReducedMotion();
   const scroller = useRef<HTMLDivElement>(null);
+  const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
 
   function scroll(direction: number) {
     scroller.current?.scrollBy({ left: direction * 320, behavior: "smooth" });
@@ -110,6 +133,34 @@ export function StudentTestimonials() {
             </button>
           </div>
         </div>
+
+        <motion.div
+          className="mx-auto mt-10 grid max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2"
+          initial={reduce ? false : "hidden"}
+          whileInView="show"
+          viewport={{ once: true, margin: "-40px" }}
+          variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1 } } }}
+        >
+          {studentVideos.map((video) => (
+            <motion.div
+              key={video.id}
+              className="mx-auto w-full max-w-[300px] sm:max-w-none"
+              variants={{
+                hidden: { opacity: 0, y: 24 },
+                show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
+              }}
+            >
+              <TestimonialVideoCard
+                item={video}
+                isActive={activeVideoId === video.id}
+                onSelect={() => setActiveVideoId(video.id)}
+                onDeactivate={() => setActiveVideoId((curr) => (curr === video.id ? null : curr))}
+                ctaLabel="Watch review"
+                ariaRoleLabel="Student review video"
+              />
+            </motion.div>
+          ))}
+        </motion.div>
       </div>
 
       <div className="relative mx-auto mt-10 max-w-[1440px] px-5 md:px-8">

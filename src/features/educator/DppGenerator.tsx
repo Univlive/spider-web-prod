@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState, useRef } from "react";
-import { collection, getDocs, onSnapshot, query, limit, where } from "firebase/firestore";
+import { collection, getDocs, onSnapshot, query, where } from "firebase/firestore";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { db } from "@shared/lib/firebase";
 import { useAuth } from "@app/providers/AuthProvider";
+import { useEmployee } from "@shared/contexts/EmployeeContext";
 import { useEducatorFeatures } from "@shared/hooks/useEducatorFeatures";
 import { useAccessibleCourses } from "@shared/hooks/useAccessibleCourses";
 import { useQBOptions } from "@shared/hooks/useQBOptions";
@@ -35,7 +36,8 @@ type DppRecord = {
   title: string;
   difficulty: string;
   contentTitles: string[];
-  generatedAt: string;
+  generatedAt?: string | { seconds?: number; toDate?: () => Date };
+  createdAt?: { seconds?: number; toDate?: () => Date };
   status: "generating" | "published" | "failed";
   errorMessage?: string;
   sourceMode?: string;
@@ -68,20 +70,57 @@ function toApiSourceMode(mode: SourceMode): string {
   return "ai_only"; // "upload" and "content" both use AI
 }
 
-const MONKEY_KING = import.meta.env.VITE_MONKEY_KING_API_URL || "";
+const MONKEY_KING = (import.meta.env.VITE_MONKEY_KING_API_URL || "").replace(/\/+$/, "");
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
+function toLocalDateStr(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function formatDppDate(value: DppRecord["generatedAt"] | DppRecord["createdAt"]): string {
+  if (!value) return "";
+  let date: Date | null = null;
+  if (typeof value === "string") {
+    const parsed = new Date(value);
+    if (!Number.isNaN(parsed.getTime())) date = parsed;
+  } else if (typeof value === "object") {
+    if (typeof value.toDate === "function") date = value.toDate();
+    else if (typeof value.seconds === "number") date = new Date(value.seconds * 1000);
+  }
+  return date && !Number.isNaN(date.getTime()) ? date.toLocaleString("en-GB") : "";
+}
+
+function buildDppTitle(topicName: string, batchNames: string[]): string {
+  const topic = topicName.trim();
+  const batchSuffix = batchNames.length > 0 ? ` (${batchNames.join(", ")})` : "";
+  return topic ? `DPP - ${topic}${batchSuffix}` : `DPP${batchSuffix}`;
+}
+
 async function apiFetch(firebaseUser: any, path: string, opts: RequestInit = {}) {
   const token = await firebaseUser.getIdToken();
+  const isFormData = opts.body instanceof FormData;
   return fetch(`${MONKEY_KING}${path}`, {
     ...opts,
     headers: {
-      "Content-Type": "application/json",
+      ...(isFormData ? {} : { "Content-Type": "application/json" }),
       Authorization: `Bearer ${token}`,
       ...opts.headers,
     },
   });
+}
+
+async function parseApiResponse<T = any>(res: Response, fallbackMsg: string): Promise<T> {
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    if (res.status === 402 || data?.error === "ai_credits_exhausted") {
+      throw new Error(
+        data?.message || "Monthly AI credits exhausted. Please upgrade or contact support."
+      );
+    }
+    throw new Error(data?.detail || data?.message || `${fallbackMsg} (HTTP ${res.status})`);
+  }
+  return (data ?? {}) as T;
 }
 
 function StatusBadge({ status }: { status: DppRecord["status"] }) {
@@ -113,14 +152,21 @@ function SourceLabel({ mode }: { mode?: string }) {
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function DppGenerator() {
-  const { firebaseUser } = useAuth();
+  const { firebaseUser, profile, loading: authLoading } = useAuth();
+  const { isEmployee, empLoading, branchIds } = useEmployee();
   const navigate = useNavigate();
   const isApp =
     new URLSearchParams(window.location.search).get("_app") === "1" ||
     window.sessionStorage.getItem("__PK_APP_WEBVIEW__") === "1";
-  const educatorUid = firebaseUser?.uid || "";
+  const educatorUid = authLoading
+    ? ""
+    : profile?.orgUid || profile?.educatorId || firebaseUser?.uid || "";
   const { features, loading: featuresLoading } = useEducatorFeatures(educatorUid);
-  const { subjects, allowedSubjectIds, loading: subjectsLoading } = useAccessibleCourses(educatorUid);
+  const {
+    subjects,
+    allowedSubjectIds,
+    loading: subjectsLoading,
+  } = useAccessibleCourses(educatorUid);
   const { chapters, topics } = useQBOptions(
     allowedSubjectIds.length ? allowedSubjectIds : undefined,
     educatorUid || undefined,
@@ -162,10 +208,7 @@ export default function DppGenerator() {
   const [schedDays, setSchedDays] = useState<number>(7);
   const [schedContinuous, setSchedContinuous] = useState(false);
   const [schedTime, setSchedTime] = useState("08:00");
-  const [schedStartDate, setSchedStartDate] = useState(() => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  });
+  const [schedStartDate, setSchedStartDate] = useState(() => toLocalDateStr());
 
   type CourseOption = {
     courseId: string;
@@ -178,16 +221,18 @@ export default function DppGenerator() {
 
   // Load content & branches
   useEffect(() => {
-    if (!educatorUid) return;
+    if (!educatorUid || (isEmployee && empLoading)) return;
     let cancelled = false;
 
+    const allowedBranchSet = isEmployee && branchIds.length > 0 ? new Set(branchIds) : null;
+
     async function loadBranchesAndContent() {
-      const cacheKey = `dpp_content_${educatorUid}`;
+      const cacheKey = `dpp_content_${educatorUid}_${isEmployee ? branchIds.join(",") : "all"}`;
       try {
         const cached = sessionStorage.getItem(cacheKey);
         if (cached) {
           const { branches: cb, courses: cc, content: ct, ts } = JSON.parse(cached);
-          if (Date.now() - ts < 5 * 60 * 1000) {
+          if (Array.isArray(cb) && cb.length > 0 && Date.now() - ts < 5 * 60 * 1000) {
             if (!cancelled) {
               setBranches(cb);
               if (cb.length === 1) setSelectedBranchId(cb[0].id);
@@ -198,7 +243,9 @@ export default function DppGenerator() {
             return;
           }
         }
-      } catch {}
+      } catch {
+        /* ignore storage cache read errors */
+      }
 
       setLoadingContent(true);
       const items: ContentItem[] = [];
@@ -209,8 +256,12 @@ export default function DppGenerator() {
       try {
         const branchSnap = await getDocs(collection(db, "educators", educatorUid, "branches"));
 
+        const scopedBranchDocs = allowedBranchSet
+          ? branchSnap.docs.filter((bDoc) => allowedBranchSet.has(bDoc.id))
+          : branchSnap.docs;
+
         await Promise.all(
-          branchSnap.docs.map(async (bDoc) => {
+          scopedBranchDocs.map(async (bDoc) => {
             const branchName = (bDoc.data() as any).name || bDoc.id;
             const courseSnap = await getDocs(
               collection(db, "educators", educatorUid, "branches", bDoc.id, "courses")
@@ -226,12 +277,26 @@ export default function DppGenerator() {
                 const courseKey = `${bDoc.id}::${cDoc.id}`;
 
                 const contentSnap = await getDocs(
-                  collection(db, "educators", educatorUid, "branches", bDoc.id, "courses", cDoc.id, "content")
+                  collection(
+                    db,
+                    "educators",
+                    educatorUid,
+                    "branches",
+                    bDoc.id,
+                    "courses",
+                    cDoc.id,
+                    "content"
+                  )
                 );
 
                 if (!seenCourseKeys.has(courseKey)) {
                   seenCourseKeys.add(courseKey);
-                  uniqueCourses.push({ courseId: cDoc.id, courseName, branchId: bDoc.id, branchName });
+                  uniqueCourses.push({
+                    courseId: cDoc.id,
+                    courseName,
+                    branchId: bDoc.id,
+                    branchName,
+                  });
                 }
 
                 for (const ctDoc of contentSnap.docs) {
@@ -263,17 +328,28 @@ export default function DppGenerator() {
       setContent(sortedContent);
       setLoadingContent(false);
 
-      try {
-        sessionStorage.setItem(
-          cacheKey,
-          JSON.stringify({ branches: loadedBranches, courses: uniqueCourses, content: sortedContent, ts: Date.now() })
-        );
-      } catch {}
+      if (loadedBranches.length > 0) {
+        try {
+          sessionStorage.setItem(
+            cacheKey,
+            JSON.stringify({
+              branches: loadedBranches,
+              courses: uniqueCourses,
+              content: sortedContent,
+              ts: Date.now(),
+            })
+          );
+        } catch {
+          /* ignore storage quota errors */
+        }
+      }
     }
 
     loadBranchesAndContent();
-    return () => { cancelled = true; };
-  }, [educatorUid]);
+    return () => {
+      cancelled = true;
+    };
+  }, [educatorUid, isEmployee, empLoading, branchIds]);
 
   // Auto-select the first program when the branch or coursesList changes
   useEffect(() => {
@@ -291,6 +367,7 @@ export default function DppGenerator() {
 
   // Load batches when a branch/course is selected
   useEffect(() => {
+    setGenSelectedIds(new Set());
     if (!educatorUid || !selectedBranchId || !selectedCourseId) {
       setBatches([]);
       return;
@@ -327,19 +404,19 @@ export default function DppGenerator() {
   useEffect(() => {
     if (!educatorUid) return;
     return onSnapshot(
-      query(
-        collection(db, "educators", educatorUid, "my_tests"),
-        where("type", "==", "from_dpp"),
-        limit(10)
-      ),
+      query(collection(db, "educators", educatorUid, "my_tests"), where("type", "==", "from_dpp")),
       (snap) => {
+        const toMs = (d: any) => {
+          if (typeof d.createdAt?.seconds === "number") return d.createdAt.seconds * 1000;
+          if (typeof d.generatedAt === "string") {
+            const ms = Date.parse(d.generatedAt);
+            if (!Number.isNaN(ms)) return ms;
+          }
+          return 0;
+        };
         const records = snap.docs
           .map((d) => ({ id: d.id, ...(d.data() as any) }))
-          .sort((a: any, b: any) => {
-            const ta = a.createdAt?.seconds ?? 0;
-            const tb = b.createdAt?.seconds ?? 0;
-            return tb - ta;
-          })
+          .sort((a: any, b: any) => toMs(b) - toMs(a))
           .slice(0, 6);
         setDpps(records);
       }
@@ -347,56 +424,70 @@ export default function DppGenerator() {
   }, [educatorUid]);
 
   // ── Load usage + schedules ─────────────────────────────────────────────────
+  const latestDppId = dpps[0]?.id;
   useEffect(() => {
     if (!firebaseUser) return;
-    firebaseUser.getIdToken().then((token: string) => {
-      fetch(`${MONKEY_KING}/api/dpp/usage`, { headers: { Authorization: `Bearer ${token}` } })
-        .then((r) => r.json())
-        .then((d) => {
-          setUsageToday(d.usedToday ?? 0);
-          setDailyLimit(d.dailyLimit ?? 3);
-        })
-        .catch(() => {});
-    });
-  }, [firebaseUser, dpps.length]);
+    apiFetch(firebaseUser, "/api/dpp/usage")
+      .then((r) =>
+        parseApiResponse<{ usedToday?: number; dailyLimit?: number }>(r, "Failed to load usage")
+      )
+      .then((d) => {
+        setUsageToday(d.usedToday ?? 0);
+        setDailyLimit(d.dailyLimit ?? 3);
+      })
+      .catch(() => {});
+  }, [firebaseUser, latestDppId]);
 
   useEffect(() => {
     if (!firebaseUser) return;
     setLoadingSchedules(true);
-    firebaseUser.getIdToken().then((token: string) => {
-      fetch(`${MONKEY_KING}/api/dpp/schedules`, { headers: { Authorization: `Bearer ${token}` } })
-        .then((r) => r.json())
-        .then(async (d) => {
-          const all: ScheduleRecord[] = Array.isArray(d) ? d : [];
-          const today = new Date().toISOString().slice(0, 10);
-          const expired = all.filter((s) => s.endDate !== "2099-12-31" && s.endDate < today);
-          const active = all.filter((s) => s.endDate === "2099-12-31" || s.endDate >= today);
-          if (expired.length > 0) {
-            await Promise.allSettled(
-              expired.map((s) =>
-                apiFetch(firebaseUser, `/api/dpp/schedules/${s.id}`, { method: "DELETE" })
-              )
-            );
-          }
-          setSchedules(active);
-        })
-        .catch(() => {})
-        .finally(() => setLoadingSchedules(false));
-    });
+    apiFetch(firebaseUser, "/api/dpp/schedules")
+      .then((r) => parseApiResponse<ScheduleRecord[]>(r, "Failed to load schedules"))
+      .then(async (d) => {
+        const all: ScheduleRecord[] = Array.isArray(d) ? d : [];
+        const today = toLocalDateStr();
+        const expired = all.filter((s) => s.endDate !== "2099-12-31" && s.endDate < today);
+        const active = all.filter((s) => s.endDate === "2099-12-31" || s.endDate >= today);
+        if (expired.length > 0) {
+          await Promise.allSettled(
+            expired.map((s) =>
+              apiFetch(firebaseUser, `/api/dpp/schedules/${s.id}`, { method: "DELETE" })
+            )
+          );
+        }
+        setSchedules(active);
+      })
+      .catch((e: any) => {
+        toast.error(e?.message || "Failed to load DPP schedules");
+      })
+      .finally(() => setLoadingSchedules(false));
   }, [firebaseUser]);
 
   // ── Generate helpers ───────────────────────────────────────────────────
   const genSelectedContent = content.filter((c) => genSelectedIds.has(c.id));
+  const courseContent = useMemo(
+    () =>
+      selectedCourseId
+        ? content.filter(
+            (c) =>
+              c.courseId === selectedCourseId &&
+              (!selectedBranchId || c.branchId === selectedBranchId)
+          )
+        : content,
+    [content, selectedBranchId, selectedCourseId]
+  );
   const courseObj = coursesList.find(
     (c) => c.courseId === selectedCourseId && c.branchId === selectedBranchId
   );
   const genCourseId = selectedCourseId;
+  const batchSelectionRequired = batches.length > 0 && selectedBatchIds.size === 0;
 
   // BUG 4 FIX: require courseObj to be defined before enabling the generate button
   const canGenerate =
     !generating &&
     !uploading &&
     !!courseObj &&
+    !batchSelectionRequired &&
     usageToday < dailyLimit &&
     ((genSource === "upload" && !!uploadFile) ||
       (genSource === "content" && genSelectedIds.size > 0) ||
@@ -410,6 +501,11 @@ export default function DppGenerator() {
   ) => {
     if (!firebaseUser) return;
 
+    const batchNames = [...selectedBatchIds].map(
+      (id) => batches.find((b) => b.id === id)?.name || id
+    );
+    const customTitle = buildDppTitle(genTopicName, batchNames);
+
     if (isScheduled) {
       // Use local date strings to avoid UTC-offset date shift
       const startDateStr = schedStartDate;
@@ -418,15 +514,8 @@ export default function DppGenerator() {
         : (() => {
             const d = new Date(schedStartDate + "T00:00:00");
             d.setDate(d.getDate() + (schedDays - 1));
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+            return toLocalDateStr(d);
           })();
-
-      const batchNames = [...selectedBatchIds].map(
-        (id) => batches.find((b) => b.id === id)?.name || id
-      );
-      const customTitle = genTopicName.trim()
-        ? `DPP - ${genTopicName.trim()} (${batchNames.join(", ")})`
-        : `DPP (${batchNames.join(", ")})`;
 
       const res = await apiFetch(firebaseUser, "/api/dpp/schedules", {
         method: "POST",
@@ -453,8 +542,7 @@ export default function DppGenerator() {
           uploaded_context: uploadedContext,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.detail || "Failed to save schedule");
+      const data = await parseApiResponse(res, "Failed to save schedule");
 
       // BUG 3 FIX: resolve scheduleId defensively — backend may return any of these keys
       const schedId = data.scheduleId ?? data.id ?? data.schedule_id;
@@ -478,13 +566,6 @@ export default function DppGenerator() {
       ]);
     } else {
       // Immediate generation
-      const batchNames = [...selectedBatchIds].map(
-        (id) => batches.find((b) => b.id === id)?.name || id
-      );
-      const customTitle = genTopicName.trim()
-        ? `DPP - ${genTopicName.trim()} (${batchNames.join(", ")})`
-        : `DPP (${batchNames.join(", ")})`;
-
       const res = await apiFetch(firebaseUser, "/api/dpp/generate", {
         method: "POST",
         body: JSON.stringify({
@@ -505,8 +586,7 @@ export default function DppGenerator() {
           uploaded_context: uploadedContext,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.detail || "Generation failed");
+      await parseApiResponse(res, "Generation failed");
       toast.success("DPP generation started — check the list below");
       setUsageToday((p) => p + 1);
     }
@@ -536,17 +616,20 @@ export default function DppGenerator() {
 
       if (genSource === "upload" && uploadFile) {
         setUploading(true);
-        const token = await firebaseUser.getIdToken();
         const formData = new FormData();
         formData.append("file", uploadFile);
-        const extractRes = await fetch(`${MONKEY_KING}/api/chat/extract-upload/educator`, {
+        const extractRes = await apiFetch(firebaseUser, "/api/chat/extract-upload/educator", {
           method: "POST",
-          headers: { Authorization: `Bearer ${token}` },
           body: formData,
         });
-        if (!extractRes.ok) throw new Error("Failed to extract file content");
-        const { context } = await extractRes.json();
-        uploadedContext = context as string;
+        const extracted = await parseApiResponse<{ context?: string }>(
+          extractRes,
+          "Failed to extract file content"
+        );
+        if (!extracted.context?.trim()) {
+          throw new Error("Could not extract any text from the uploaded file");
+        }
+        uploadedContext = extracted.context;
         finalContentTitles = [uploadTitle.trim() || uploadFile.name];
         setUploading(false);
       }
@@ -567,12 +650,12 @@ export default function DppGenerator() {
         method: "PATCH",
         body: JSON.stringify({ is_active: !current }),
       });
-      if (!res.ok) throw new Error();
+      await parseApiResponse(res, "Failed to update schedule");
       setSchedules((prev) =>
         prev.map((s) => (s.id === schedId ? { ...s, isActive: !current } : s))
       );
-    } catch {
-      toast.error("Failed to update schedule");
+    } catch (e: any) {
+      toast.error(e?.message || "Failed to update schedule");
     }
   };
 
@@ -582,11 +665,11 @@ export default function DppGenerator() {
       const res = await apiFetch(firebaseUser, `/api/dpp/schedules/${schedId}`, {
         method: "DELETE",
       });
-      if (!res.ok) throw new Error();
+      await parseApiResponse(res, "Failed to delete schedule");
       setSchedules((prev) => prev.filter((s) => s.id !== schedId));
       toast.success("Schedule deleted");
-    } catch {
-      toast.error("Failed to delete schedule");
+    } catch (e: any) {
+      toast.error(e?.message || "Failed to delete schedule");
     }
   };
 
@@ -645,64 +728,81 @@ export default function DppGenerator() {
             </CardHeader>
             <CardContent className="space-y-5">
               {/* Branch & Batch Selection */}
-              <div className="grid grid-cols-2 gap-4">
-                {branches.length > 1 && (
-                  <div className="w-full space-y-1.5">
-                    <Label>Choose Branch</Label>
-                    <select
-                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
-                      value={selectedBranchId}
-                      onChange={(e) => setSelectedBranchId(e.target.value)}
-                    >
-                      <option value="">Select branch...</option>
-                      {branches.map((b) => (
-                        <option key={b.id} value={b.id}>
-                          {b.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-
-                {selectedBranchId && (
-                  <div className={`w-full space-y-1.5 ${branches.length <= 1 ? "col-span-2" : ""}`}>
-                    <Label>Choose Program</Label>
-                    <select
-                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
-                      value={selectedCourseId}
-                      onChange={(e) => setSelectedCourseId(e.target.value)}
-                    >
-                      <option value="">Select program...</option>
-                      {coursesList
-                        .filter((c) => c.branchId === selectedBranchId)
-                        .map((c) => (
-                          <option key={c.courseId} value={c.courseId}>
-                            {c.courseName}
+              {!loadingContent && branches.length === 0 ? (
+                <div className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
+                  No branches or programs found.{" "}
+                  <Link to="/educator/organization" className="text-primary underline">
+                    Set up a branch & program
+                  </Link>{" "}
+                  before generating a DPP.
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-4">
+                  {branches.length > 1 && (
+                    <div className="w-full space-y-1.5">
+                      <Label>Choose Branch</Label>
+                      <select
+                        className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
+                        value={selectedBranchId}
+                        onChange={(e) => setSelectedBranchId(e.target.value)}
+                      >
+                        <option value="">Select branch...</option>
+                        {branches.map((b) => (
+                          <option key={b.id} value={b.id}>
+                            {b.name}
                           </option>
                         ))}
-                    </select>
-                  </div>
-                )}
-                {batches.length > 1 && (
-                  <div className="col-span-2 space-y-1.5">
-                    <Label>Choose Batch</Label>
-                    <div className="flex max-h-32 flex-wrap gap-2 overflow-y-auto rounded-md border p-2">
-                      {batches.map((b) => (
-                        <label
-                          key={b.id}
-                          className="flex cursor-pointer items-center gap-2 rounded p-1.5 hover:bg-muted"
-                        >
-                          <Checkbox
-                            checked={selectedBatchIds.has(b.id)}
-                            onCheckedChange={() => toggleBatch(b.id)}
-                          />
-                          <span className="text-sm">{b.name}</span>
-                        </label>
-                      ))}
+                      </select>
                     </div>
-                  </div>
-                )}
-              </div>
+                  )}
+
+                  {selectedBranchId && (
+                    <div
+                      className={`w-full space-y-1.5 ${branches.length <= 1 ? "col-span-2" : ""}`}
+                    >
+                      <Label>Choose Program</Label>
+                      <select
+                        className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
+                        value={selectedCourseId}
+                        onChange={(e) => setSelectedCourseId(e.target.value)}
+                      >
+                        <option value="">Select program...</option>
+                        {coursesList
+                          .filter((c) => c.branchId === selectedBranchId)
+                          .map((c) => (
+                            <option key={c.courseId} value={c.courseId}>
+                              {c.courseName}
+                            </option>
+                          ))}
+                      </select>
+                    </div>
+                  )}
+                  {batches.length > 1 && (
+                    <div className="col-span-2 space-y-1.5">
+                      <Label>Choose Batch</Label>
+                      <div className="flex max-h-32 flex-wrap gap-2 overflow-y-auto rounded-md border p-2">
+                        {batches.map((b) => (
+                          <label
+                            key={b.id}
+                            className="flex cursor-pointer items-center gap-2 rounded p-1.5 hover:bg-muted"
+                          >
+                            <Checkbox
+                              checked={selectedBatchIds.has(b.id)}
+                              onCheckedChange={() => toggleBatch(b.id)}
+                            />
+                            <span className="text-sm">{b.name}</span>
+                          </label>
+                        ))}
+                      </div>
+                      {batchSelectionRequired && (
+                        <p className="text-xs text-muted-foreground">
+                          Select at least one batch to generate or schedule a DPP.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Source Type */}
               <div className="space-y-1.5">
@@ -759,12 +859,18 @@ export default function DppGenerator() {
 
               {genSource === "content" && (
                 <div className="space-y-2 rounded-lg border bg-muted/20 p-3">
-                  <Label>Recent Content Files</Label>
-                  {content.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">No content found.</p>
+                  <Label>Course Content Files</Label>
+                  {loadingContent ? (
+                    <div className="flex items-center gap-2 py-2 text-sm text-muted-foreground">
+                      <Loader2 className="h-4 w-4 animate-spin" /> Loading content…
+                    </div>
+                  ) : courseContent.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                      No content found for the selected program.
+                    </p>
                   ) : (
-                    <div className="space-y-1">
-                      {content.slice(0, 4).map((item) => (
+                    <div className="max-h-48 space-y-1 overflow-y-auto pr-1">
+                      {courseContent.map((item) => (
                         <label
                           key={item.id}
                           className="flex cursor-pointer items-center gap-3 rounded-lg border border-transparent p-2 hover:border-border hover:bg-muted/50"
@@ -866,10 +972,7 @@ export default function DppGenerator() {
                         <Input
                           type="date"
                           value={schedStartDate}
-                          min={(() => {
-                            const d = new Date();
-                            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-                          })()}
+                          min={toLocalDateStr()}
                           onChange={(e) => setSchedStartDate(e.target.value)}
                         />
                       </div>
@@ -1035,7 +1138,7 @@ export default function DppGenerator() {
                             {dpp.difficulty}
                           </Badge>
                           <SourceLabel mode={dpp.sourceMode} />
-                          <span>{new Date(dpp.generatedAt).toLocaleString("en-GB")}</span>
+                          <span>{formatDppDate(dpp.generatedAt || dpp.createdAt)}</span>
                         </div>
                         {dpp.status === "failed" && dpp.errorMessage && (
                           <p className="text-[10px] text-destructive">{dpp.errorMessage}</p>

@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { ArrowRight, Award, BarChart3, CheckCircle2 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { InquiryForm } from "@shared/components/landing/InquiryForm";
 import { MagneticButton } from "@shared/components/landing/ui/MagneticButton";
 
@@ -86,55 +86,6 @@ export function Hero() {
         <circle cx="140" cy="140" r="84" fill="none" stroke="currentColor" strokeWidth="1" />
         <circle cx="260" cy="140" r="4.5" fill="#2F6BFF" fillOpacity="0.4" />
       </motion.svg>
-
-      <motion.div
-        aria-hidden="true"
-        animate={reduce ? undefined : { y: [0, -10, 0] }}
-        transition={reduce ? undefined : { duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none absolute bottom-24 left-8 hidden items-center gap-2.5 rounded-2xl border border-white/80 bg-white/75 px-3.5 py-2.5 shadow-[0_14px_32px_rgba(30,27,75,0.08)] backdrop-blur-md 2xl:flex"
-      >
-        <span className="grid h-8 w-8 place-items-center rounded-xl bg-violet-100 text-violet-600">
-          <CheckCircle2 size={16} />
-        </span>
-        <span>
-          <span className="block text-xs font-bold text-slate-900">25 Full-Length Mocks</span>
-          <span className="block text-[11px] text-slate-500">NTA CBT interface</span>
-        </span>
-      </motion.div>
-
-      <motion.div
-        aria-hidden="true"
-        animate={reduce ? undefined : { y: [0, 10, 0] }}
-        transition={
-          reduce ? undefined : { duration: 7.2, repeat: Infinity, ease: "easeInOut", delay: 0.6 }
-        }
-        className="pointer-events-none absolute right-8 top-32 hidden items-center gap-2.5 rounded-2xl border border-white/80 bg-white/75 px-3.5 py-2.5 shadow-[0_14px_32px_rgba(30,27,75,0.08)] backdrop-blur-md 2xl:flex"
-      >
-        <span className="grid h-8 w-8 place-items-center rounded-xl bg-blue-100 text-[#2F6BFF]">
-          <Award size={16} />
-        </span>
-        <span>
-          <span className="block text-xs font-bold text-slate-900">All-India Rank Sync</span>
-          <span className="block text-[11px] text-slate-500">Instant batch analytics</span>
-        </span>
-      </motion.div>
-
-      <motion.div
-        aria-hidden="true"
-        animate={reduce ? undefined : { y: [0, -8, 0] }}
-        transition={
-          reduce ? undefined : { duration: 8, repeat: Infinity, ease: "easeInOut", delay: 1.2 }
-        }
-        className="pointer-events-none absolute bottom-20 right-10 hidden items-center gap-2.5 rounded-2xl border border-white/80 bg-white/75 px-3.5 py-2.5 shadow-[0_14px_32px_rgba(30,27,75,0.08)] backdrop-blur-md 2xl:flex"
-      >
-        <span className="grid h-8 w-8 place-items-center rounded-xl bg-emerald-100 text-emerald-600">
-          <BarChart3 size={16} />
-        </span>
-        <span>
-          <span className="block text-xs font-bold text-slate-900">Pay After 15 Days</span>
-          <span className="block text-[11px] text-slate-500">Zero upfront cost</span>
-        </span>
-      </motion.div>
 
       <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 md:px-8 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14">
         <motion.div

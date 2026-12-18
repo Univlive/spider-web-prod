@@ -11,9 +11,9 @@ import { Footer } from "@shared/components/landing/Footer";
 import { ScrollChrome } from "@shared/components/landing/ui/ScrollChrome";
 import "@shared/components/landing/univ-landing.css";
 
-const PAGE_TITLE = "Univ — CUET Test Series & Platform for Coaching Centers";
+const PAGE_TITLE = "PrepareKaro — CUET Test Series & Platform for Coaching Centers";
 const PAGE_DESCRIPTION =
-  "A CUET test series and platform for coaching centers: exam-like mocks, all-India ranks, analytics, and faculty support. Start now and pay after 15 days.";
+  "PrepareKaro is a CUET test series and platform for coaching centers: exam-like mocks, all-India ranks, analytics, and faculty support. Start now and pay after 15 days.";
 
 export default function Index() {
   useEffect(() => {

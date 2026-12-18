@@ -49,30 +49,44 @@ export function InquiryForm() {
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
-    const apiBase = import.meta.env.VITE_MONKEY_KING_API_URL;
-    if (!apiBase) {
-      setSent(true);
-      return;
-    }
+    const payload = {
+      name: values.name.trim(),
+      coaching: values.institution.trim(),
+      phone: values.phone.trim(),
+      email: values.email.trim(),
+      exam: values.message.trim() || "General Enquiry",
+    };
+
+    const apiBase = (import.meta.env.VITE_MONKEY_KING_API_URL || "").replace(/\/+$/, "");
 
     setSubmitting(true);
     setSubmitError("");
     try {
-      const res = await fetch(`${apiBase}/api/contact`, {
+      const emailPromise = fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: values.name.trim(),
-          coaching: values.institution.trim(),
-          phone: values.phone.trim(),
-          email: values.email.trim(),
-          exam: values.message.trim() || "General Enquiry",
-        }),
+        body: JSON.stringify(payload),
       });
-      if (!res.ok) throw new Error("Failed");
+
+      if (apiBase) {
+        void fetch(`${apiBase}/api/contact`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }).catch(() => {});
+      }
+
+      const res = await emailPromise;
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.error || "Failed to send interest form");
+      }
       setSent(true);
-    } catch {
-      setSubmitError("Could not submit right now. Please try again or reach us via Contact Us.");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "";
+      setSubmitError(
+        msg || "Could not submit right now. Please try again or reach us via Contact Us."
+      );
     } finally {
       setSubmitting(false);
     }

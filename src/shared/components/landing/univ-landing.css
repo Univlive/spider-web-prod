@@ -76,3 +76,25 @@
 .univ-landing .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* ── Continuous institute marquee ──────────────────────────────────────── */
+@keyframes trustMarqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.univ-landing .trust-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: trustMarqueeScroll 36s linear infinite;
+  will-change: transform;
+}
+
+.univ-landing .trust-marquee-viewport:hover .trust-marquee-track,
+.univ-landing .trust-marquee-viewport:focus-within .trust-marquee-track {
+  animation-play-state: paused;
+}

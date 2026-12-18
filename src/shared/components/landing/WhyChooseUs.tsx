@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { ArrowRight, Layers, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { MagneticButton } from "@shared/components/landing/ui/MagneticButton";
 import { Reveal } from "@shared/components/landing/ui/Reveal";
@@ -42,8 +42,6 @@ export function WhyChooseUs() {
     offset: ["start end", "end start"],
   });
 
-  const leftFloatY = useTransform(scrollYProgress, [0, 1], [50, -50]);
-  const rightFloatY = useTransform(scrollYProgress, [0, 1], [-50, 50]);
   const pathLength = useTransform(scrollYProgress, [0.08, 0.72], [0, 1]);
 
   return (
@@ -120,38 +118,6 @@ export function WhyChooseUs() {
           </linearGradient>
         </defs>
       </svg>
-
-      <motion.div
-        aria-hidden="true"
-        style={reduce ? undefined : { y: leftFloatY }}
-        className="pointer-events-none absolute left-6 top-1/3 hidden max-w-[180px] rounded-2xl border border-white/80 bg-white/80 p-3.5 shadow-[0_16px_40px_rgba(80,60,140,0.08)] backdrop-blur-md 2xl:block"
-      >
-        <div className="flex items-center gap-2 text-xs font-bold text-[#14142B]">
-          <span className="grid h-6 w-6 place-items-center rounded-lg bg-violet-100 text-violet-600">
-            <Layers size={13} />
-          </span>
-          NTA Interface
-        </div>
-        <p className="mt-1.5 text-[11px] leading-snug text-slate-500">
-          Section timer, question palette &amp; instant rank calculation.
-        </p>
-      </motion.div>
-
-      <motion.div
-        aria-hidden="true"
-        style={reduce ? undefined : { y: rightFloatY }}
-        className="pointer-events-none absolute bottom-1/3 right-6 hidden max-w-[180px] rounded-2xl border border-white/80 bg-white/80 p-3.5 shadow-[0_16px_40px_rgba(80,60,140,0.08)] backdrop-blur-md 2xl:block"
-      >
-        <div className="flex items-center gap-2 text-xs font-bold text-[#14142B]">
-          <span className="grid h-6 w-6 place-items-center rounded-lg bg-blue-100 text-[#2F6BFF]">
-            <Sparkles size={13} />
-          </span>
-          Faculty Ready
-        </div>
-        <p className="mt-1.5 text-[11px] leading-snug text-slate-500">
-          Clear topic insights ready for parent review next morning.
-        </p>
-      </motion.div>
 
       <div className="relative mx-auto max-w-[1060px] px-5 md:px-8">
         <Reveal className="mx-auto max-w-2xl text-center">
