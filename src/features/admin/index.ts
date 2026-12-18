@@ -5,6 +5,7 @@ export { default as AdminCouponManagement } from "./CouponManagement";
 export { default as AdminDashboard } from "./Dashboard";
 export { default as AdminDppTemplate } from "./DppTemplate";
 export { default as AdminEducators } from "./Educators";
+export { default as AdminInquiries } from "./Inquiries";
 export { default as AdminPaymentLogs } from "./PaymentLogs";
 export { default as AdminPlanManagement } from "./PlanManagement";
 export { default as AdminQuestionBank } from "./QuestionBank";

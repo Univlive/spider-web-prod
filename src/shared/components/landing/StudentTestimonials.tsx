@@ -101,7 +101,7 @@ export function StudentTestimonials() {
         className="pointer-events-none absolute -right-24 bottom-12 h-72 w-72 rounded-full bg-blue-300/25 blur-3xl"
       />
 
-      <div className="relative mx-auto max-w-6xl px-5 md:px-8">
+      <div className="relative mx-auto max-w-7xl px-5 md:px-8">
         <div className="flex items-end justify-between gap-4">
           <Reveal>
             <h2
@@ -134,75 +134,80 @@ export function StudentTestimonials() {
           </div>
         </div>
 
-        <motion.div
-          className="mx-auto mt-10 grid max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2"
-          initial={reduce ? false : "hidden"}
-          whileInView="show"
-          viewport={{ once: true, margin: "-40px" }}
-          variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1 } } }}
-        >
-          {studentVideos.map((video) => (
-            <motion.div
-              key={video.id}
-              className="mx-auto w-full max-w-[300px] sm:max-w-none"
-              variants={{
-                hidden: { opacity: 0, y: 24 },
-                show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
-              }}
-            >
-              <TestimonialVideoCard
-                item={video}
-                isActive={activeVideoId === video.id}
-                onSelect={() => setActiveVideoId(video.id)}
-                onDeactivate={() => setActiveVideoId((curr) => (curr === video.id ? null : curr))}
-                ctaLabel="Watch review"
-                ariaRoleLabel="Student review video"
-              />
-            </motion.div>
-          ))}
-        </motion.div>
-      </div>
+        <div className="mt-10 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+          <motion.div
+            className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:col-span-6"
+            initial={reduce ? false : "hidden"}
+            whileInView="show"
+            viewport={{ once: true, margin: "-40px" }}
+            variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1 } } }}
+          >
+            {studentVideos.map((video) => (
+              <motion.div
+                key={video.id}
+                className="mx-auto w-full max-w-[300px] sm:max-w-none"
+                variants={{
+                  hidden: { opacity: 0, y: 24 },
+                  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
+                }}
+              >
+                <TestimonialVideoCard
+                  item={video}
+                  isActive={activeVideoId === video.id}
+                  onSelect={() => setActiveVideoId(video.id)}
+                  onDeactivate={() => setActiveVideoId((curr) => (curr === video.id ? null : curr))}
+                  ctaLabel="Watch review"
+                  ariaRoleLabel="Student review video"
+                />
+              </motion.div>
+            ))}
+          </motion.div>
 
-      <div className="relative mx-auto mt-10 max-w-[1440px] px-5 md:px-8">
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[#F6F4FB] to-transparent md:w-16" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#F6F4FB] to-transparent md:w-16" />
-        <motion.div
-          ref={scroller}
-          className="no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto pb-3"
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, margin: "-40px" }}
-          variants={{ hidden: {}, show: { transition: { staggerChildren: 0.06 } } }}
-        >
-          {reviews.map((review) => (
-            <motion.article
-              key={review.name}
-              variants={{
-                hidden: { opacity: 0, y: 20 },
-                show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: EASE } },
-              }}
-              className="flex w-[min(84vw,310px)] shrink-0 snap-start flex-col rounded-[24px] border border-white bg-white p-6 shadow-[0_16px_40px_rgba(30,27,75,0.06)] sm:w-[310px]"
+          <div className="relative min-w-0 lg:col-span-6">
+            <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#F6F4FB] to-transparent" />
+            <motion.div
+              ref={scroller}
+              className="no-scrollbar grid snap-x snap-mandatory auto-cols-[minmax(82vw,1fr)] grid-flow-col grid-rows-1 gap-4 overflow-x-auto pb-2 sm:auto-cols-[minmax(240px,1fr)] sm:grid-rows-2"
+              initial={reduce ? false : "hidden"}
+              whileInView="show"
+              viewport={{ once: true, margin: "-40px" }}
+              variants={{ hidden: {}, show: { transition: { staggerChildren: 0.06 } } }}
             >
-              <div className="flex gap-1 text-[#F5B301]" aria-label="5 star rating">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} size={16} fill="currentColor" strokeWidth={0} />
-                ))}
-              </div>
-              <h3 className="mt-4 text-base font-bold leading-snug tracking-tight text-[#14142B]">
-                {review.title}
-              </h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-500">{review.body}</p>
-              <div className="mt-5 flex items-center gap-3">
-                <span
-                  className={`grid h-9 w-9 place-items-center rounded-full text-xs font-bold ${review.tone}`}
+              {reviews.map((review) => (
+                <motion.article
+                  key={review.name}
+                  variants={{
+                    hidden: { opacity: 0, y: 20 },
+                    show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: EASE } },
+                  }}
+                  className="flex snap-start flex-col rounded-[22px] border border-white bg-white p-5 shadow-[0_14px_36px_rgba(30,27,75,0.06)]"
                 >
-                  {initials(review.name)}
-                </span>
-                <span className="text-sm font-semibold text-slate-800">{review.name}</span>
-              </div>
-            </motion.article>
-          ))}
-        </motion.div>
+                  <div className="flex gap-1 text-[#F5B301]" aria-label="5 star rating">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star key={i} size={15} fill="currentColor" strokeWidth={0} />
+                    ))}
+                  </div>
+                  <h3 className="mt-3 text-sm font-bold leading-snug tracking-tight text-[#14142B] sm:text-base">
+                    {review.title}
+                  </h3>
+                  <p className="mt-1.5 flex-1 text-xs leading-relaxed text-slate-500 sm:text-sm">
+                    {review.body}
+                  </p>
+                  <div className="mt-4 flex items-center gap-2.5">
+                    <span
+                      className={`grid h-8 w-8 place-items-center rounded-full text-xs font-bold ${review.tone}`}
+                    >
+                      {initials(review.name)}
+                    </span>
+                    <span className="text-xs font-semibold text-slate-800 sm:text-sm">
+                      {review.name}
+                    </span>
+                  </div>
+                </motion.article>
+              ))}
+            </motion.div>
+          </div>
+        </div>
       </div>
     </section>
   );

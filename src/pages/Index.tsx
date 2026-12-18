@@ -9,6 +9,7 @@ import { StudentTestimonials } from "@shared/components/landing/StudentTestimoni
 import { GrowthPlan } from "@shared/components/landing/GrowthPlan";
 import { Footer } from "@shared/components/landing/Footer";
 import { ScrollChrome } from "@shared/components/landing/ui/ScrollChrome";
+import { TechBackground } from "@shared/components/landing/TechBackground";
 import "@shared/components/landing/univ-landing.css";
 
 const PAGE_TITLE = "PrepareKaro — CUET Test Series & Platform for Coaching Centers";
@@ -29,19 +30,22 @@ export default function Index() {
   }, []);
 
   return (
-    <div className="univ-landing min-h-screen">
+    <div className="univ-landing relative min-h-screen">
       <SEO title={PAGE_TITLE} description={PAGE_DESCRIPTION} canonical="https://preparekaro.in/" />
-      <ScrollChrome />
-      <Navbar />
-      <main>
-        <Hero />
-        <TrustMarquee />
-        <WhyChooseUs />
-        <TeacherTestimonials />
-        <StudentTestimonials />
-        <GrowthPlan />
-      </main>
-      <Footer />
+      <TechBackground />
+      <div className="relative z-10">
+        <ScrollChrome />
+        <Navbar />
+        <main>
+          <Hero />
+          <TrustMarquee />
+          <WhyChooseUs />
+          <TeacherTestimonials />
+          <StudentTestimonials />
+          <GrowthPlan />
+        </main>
+        <Footer />
+      </div>
     </div>
   );
 }

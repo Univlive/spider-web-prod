@@ -24,6 +24,7 @@ import {
   ClipboardList,
   ShieldCheck,
   AlertTriangle,
+  Inbox,
 } from "lucide-react";
 import { Button } from "@shared/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@shared/ui/sheet";
@@ -40,6 +41,7 @@ const sidebarGroups = [
       { icon: LayoutDashboard, label: "Dashboard", path: "/admin" },
       { icon: BarChart3, label: "Analytics", path: "/admin/analytics" },
       { icon: Users, label: "Educators", path: "/admin/educators" },
+      { icon: Inbox, label: "Inquiries", path: "/admin/inquiries" },
       { icon: ClipboardList, label: "Upload Requests", path: "/admin/question-paper-requests" },
       { icon: AlertTriangle, label: "Reported Questions", path: "/admin/reported-questions" },
       { icon: BookMarked, label: "Courses", path: "/admin/subjects" },

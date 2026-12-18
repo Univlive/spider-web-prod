@@ -10,6 +10,7 @@ import {
   Receipt,
   Activity,
   RefreshCcw,
+  Inbox,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@shared/ui/card";
 import { Button } from "@shared/ui/button";
@@ -151,6 +152,12 @@ export default function AdminDashboard() {
       label: "View Analytics",
       icon: BarChart3,
       path: "/admin/analytics",
+      variant: "outline" as const,
+    },
+    {
+      label: "Inquiries",
+      icon: Inbox,
+      path: "/admin/inquiries",
       variant: "outline" as const,
     },
   ];

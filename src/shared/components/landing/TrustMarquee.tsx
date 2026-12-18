@@ -47,14 +47,14 @@ const institutes: InstituteLogo[] = [
     frame: "rounded-xl",
   },
   {
-    name: "Future Pioneers",
-    alt: "Building Future Pioneers",
+    name: "Rajshree Tutorials",
+    alt: "Rajshree Tutorials",
     src: "/institute6_logo.jpeg",
     frame: "rounded-xl",
   },
   {
-    name: "Partner Institute",
-    alt: "Partner Coaching Institute",
+    name: "Map Gurukul",
+    alt: "Map Gurukul",
     src: "/institute7_logo.jpeg",
     frame: "rounded-xl",
   },

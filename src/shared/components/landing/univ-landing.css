@@ -98,3 +98,45 @@
 .univ-landing .trust-marquee-viewport:focus-within .trust-marquee-track {
   animation-play-state: paused;
 }
+
+/* ── AI OCR scan beam & translucent section layers for TechBackground ─── */
+@keyframes techOcrSweep {
+  0% {
+    transform: translate3d(0, -140px, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 105vh, 0);
+    opacity: 0;
+  }
+}
+
+.univ-landing .tech-ocr-beam {
+  animation: techOcrSweep 11s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.univ-landing #courses {
+  background-color: rgba(243, 239, 251, 0.74);
+}
+
+.univ-landing #teachers,
+.univ-landing #pricing {
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.74),
+    rgba(250, 248, 255, 0.74),
+    rgba(255, 255, 255, 0.74)
+  );
+}
+
+.univ-landing #students,
+.univ-landing > div > footer {
+  background-color: rgba(246, 244, 251, 0.74);
+}

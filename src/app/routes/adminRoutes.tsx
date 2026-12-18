@@ -8,6 +8,7 @@ import AdminCouponManagement from "@features/admin/CouponManagement";
 import AdminDashboard from "@features/admin/Dashboard";
 import AdminDppTemplate from "@features/admin/DppTemplate";
 import AdminEducators from "@features/admin/Educators";
+import AdminInquiries from "@features/admin/Inquiries";
 import AdminLayout from "@features/admin/AdminLayout";
 import AdminPaymentLogs from "@features/admin/PaymentLogs";
 import AdminQuestionPaperRequests from "@features/admin/QuestionPaperRequests";
@@ -53,6 +54,7 @@ export function getAdminRoutes(adminIndexRoute: React.ReactElement) {
       <Route path="coupons" element={<AdminCouponManagement />} />
       <Route path="payment-logs" element={<AdminPaymentLogs />} />
       <Route path="question-paper-requests" element={<AdminQuestionPaperRequests />} />
+      <Route path="inquiries" element={<AdminInquiries />} />
       <Route path="roles" element={<AdminRolesManagement />} />
       <Route path="reported-questions" element={<AdminReportedQuestions />} />
       <Route path="trials" element={<AdminTrials />} />
