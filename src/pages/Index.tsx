@@ -266,7 +266,6 @@ export default function Index() {
   const menuBtnRef = useRef<HTMLButtonElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const statusRef = useRef<HTMLParagraphElement>(null);
-  const logoRowRef = useRef<HTMLDivElement>(null);
   const reviewsRef = useRef<HTMLDivElement>(null);
   const demoDialogRef = useRef<HTMLDialogElement>(null);
   const demoVideoRef = useRef<HTMLVideoElement>(null);
@@ -281,8 +280,6 @@ export default function Index() {
   const [submitting, setSubmitting] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
 
-  const [logosLoaded, setLogosLoaded] = useState(false);
-  const [logosOffscreen, setLogosOffscreen] = useState(false);
   const [logosPaused, setLogosPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== "undefined"
@@ -348,38 +345,14 @@ export default function Index() {
     };
   }, []);
 
-  // Partner marquee: reduced motion, lazy load, and offscreen pause
+  // Track reduced-motion preference for programmatic review scrolling
   useEffect(() => {
     const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(mql.matches);
     const onMotionChange = () => setReducedMotion(mql.matches);
     mql.addEventListener("change", onMotionChange);
-
-    const row = logoRowRef.current;
-    if (!row || !("IntersectionObserver" in window)) {
-      setLogosLoaded(true);
-      return () => mql.removeEventListener("change", onMotionChange);
-    }
-
-    const loadObs = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        setLogosLoaded(true);
-        loadObs.disconnect();
-      },
-      { rootMargin: "160px 0px" }
-    );
-    const offscreenObs = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) setLogosLoaded(true);
-      setLogosOffscreen(!entry.isIntersecting);
-    });
-
-    loadObs.observe(row);
-    offscreenObs.observe(row);
     return () => {
       mql.removeEventListener("change", onMotionChange);
-      loadObs.disconnect();
-      offscreenObs.disconnect();
     };
   }, []);
 
@@ -826,10 +799,7 @@ export default function Index() {
             <h2 id="trust-heading" className="eyebrow">
               Trusted by top institutions
             </h2>
-            <div
-              ref={logoRowRef}
-              className={`logo-row${!reducedMotion ? "running" : ""}${logosPaused ? "paused" : ""}${logosOffscreen ? "offscreen" : ""}`}
-            >
+            <div className={logosPaused ? "logo-row running paused" : "logo-row running"}>
               <div
                 className="logo-window"
                 role="region"
@@ -841,39 +811,34 @@ export default function Index() {
                     {PARTNERS.map((partner) => (
                       <li key={partner.src}>
                         <img
-                          loading="lazy"
                           decoding="async"
                           className={partner.className}
-                          src={logosLoaded ? partner.src : undefined}
+                          src={partner.src}
                           alt=""
                         />
                         {partner.name}
                       </li>
                     ))}
                   </ul>
-                  {!reducedMotion && (
-                    <ul className="partners" aria-hidden="true">
-                      {PARTNERS.map((partner) => (
-                        <li key={`dup-${partner.src}`}>
-                          <img
-                            loading="lazy"
-                            decoding="async"
-                            className={partner.className}
-                            src={logosLoaded ? partner.src : undefined}
-                            alt=""
-                          />
-                          {partner.name}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  <ul className="partners" aria-hidden="true">
+                    {PARTNERS.map((partner) => (
+                      <li key={`dup-${partner.src}`}>
+                        <img
+                          decoding="async"
+                          className={partner.className}
+                          src={partner.src}
+                          alt=""
+                        />
+                        {partner.name}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </div>
               <button
                 id="pause"
                 type="button"
                 aria-label={logosPaused ? "Resume logos" : "Pause logos"}
-                hidden={reducedMotion}
                 onClick={() => setLogosPaused((prev) => !prev)}
               >
                 <span aria-hidden="true" />

@@ -557,6 +557,8 @@
 }
 
 .pk-vercel-landing .logo-window {
+  flex: 1;
+  min-width: 0;
   overflow: auto;
   mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
   -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
@@ -569,8 +571,13 @@
   width: max-content;
 }
 
+.pk-vercel-landing .partners {
+  flex-shrink: 0;
+}
+
 .pk-vercel-landing .partners li {
   width: 198px;
+  flex-shrink: 0;
   min-width: 0;
   padding: 4px 9px;
   height: 104px;
@@ -596,16 +603,19 @@
 
 .pk-vercel-landing .running .logo-track {
   animation: move-logos 48s linear infinite;
+  will-change: transform;
 }
 
 @keyframes move-logos {
+  from {
+    transform: translateX(0);
+  }
   to {
     transform: translateX(-50%);
   }
 }
 
 .pk-vercel-landing .logo-row.paused .logo-track,
-.pk-vercel-landing .logo-row.offscreen .logo-track,
 .pk-vercel-landing .logo-window:focus .logo-track {
   animation-play-state: paused;
 }
@@ -1586,9 +1596,6 @@ body:has(.pk-vercel-landing dialog[open]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pk-vercel-landing .running .logo-track {
-    animation: none;
-  }
   .pk-vercel-landing .button {
     transition: none;
   }
