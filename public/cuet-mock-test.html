@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CUET Student Interface Preview | NTA-style CBT Demo | PrepareKaro</title>
+<meta name="description" content="Preview the CUET screen your students will use. Explore the timer, question palette and answer review tools with 30 sample questions.">
+<link rel="canonical" href="https://preparekaro.in/cuet-mock-test.html">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preload" href="assets/fonts/cal-sans-en.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="paper.css">
+<script defer src="paper.js"></script>
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta property="og:title" content="CUET Student Interface Preview | NTA-style CBT Demo | PrepareKaro">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://preparekaro.in/cuet-mock-test.html">
+<meta property="og:description" content="Preview the CUET screen your students will use. Explore the timer, question palette and answer review tools with 30 sample questions.">
+<meta property="og:image" content="https://preparekaro.in/assets/preparekaro.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://preparekaro.in/cuet-mock-test.html#practice", "name": "CUET Student Interface Preview | NTA-style CBT Demo | PrepareKaro", "url": "https://preparekaro.in/cuet-mock-test.html", "description": "Preview the CUET screen your students will use. Explore the timer, question palette and answer review tools with 30 sample questions.", "learningResourceType": "Interactive demonstration", "educationalUse": "Practice", "inLanguage": "en-IN", "isAccessibleForFree": true, "timeRequired": "PT30M", "about": ["CUET UG", "Commerce", "Science", "Humanities"], "teaches": ["Case-based reasoning", "Assertion and reason", "Matching questions"], "publisher": {"@type": "Organization", "@id": "https://preparekaro.in/#organization", "name": "PrepareKaro", "url": "https://preparekaro.in/"}}</script>
+</head>
+<body>
+<header><a href="./"><img fetchpriority="high" src="assets/brand-sm.webp" alt="PrepareKaro home"></a><span>CUET UG · Interface demo</span><button id="all">Question Paper</button><a id="exit" href="./">Exit demo</a></header>
+<main id="start">
+ <p class="overline">CUET student interface preview</p>
+ <h1>Choose your stream</h1>
+ <p>Select a stream to see how students answer questions and review their work.</p>
+ <div id="streams">
+ <button data-stream="Commerce"><strong>Commerce</strong><span>Accountancy, Economics, Business Studies</span><b>30 questions · 30 min</b></button>
+ <button data-stream="Science"><strong>Science</strong><span>Physics, Chemistry, Mathematics</span><b>30 questions · 30 min</b></button>
+ <button data-stream="Humanities"><strong>Humanities</strong><span>History, Political Science</span><b>30 questions · 30 min</b></button>
+ </div>
+ <noscript>Enable JavaScript to take the test.</noscript>
+</main>
+<main id="exam" hidden>
+ <div class="bar"><strong id="stream"></strong><button id="help">Instructions</button><span>Time left <b id="timer"></b></span></div>
+ <div class="workspace">
+ <section id="paper">
+   <button id="collapse" aria-label="Toggle question palette" aria-expanded="true">›</button>
+   <button id="up" aria-label="Top of question">↑</button><button id="down" aria-label="Bottom of question">↓</button>
+   <nav id="tabs" aria-label="Sections"></nav>
+   <div class="strip"><strong id="subject"></strong><span>Question Type · MCQ</span><button id="toggle" aria-expanded="false" aria-controls="panel">Questions ☰</button></div>
+   <div id="question">
+    <div class="row"><strong id="number"></strong><span>Marks <b>+5</b> / −1</span></div>
+    <div tabindex="-1" id="stem"></div>
+    <div id="choices" role="radiogroup" aria-labelledby="stem"></div>
+
+   </div>
+   <div class="controls"><button id="mark">Mark for Review &amp; Next</button><button id="clear">Clear Response</button><button id="back">Previous</button><button id="save">Save &amp; Next</button><button id="finish">Submit</button></div>
+ </section>
+ <aside id="panel"><div class="profile"><svg viewBox="0 0 56 60" aria-hidden="true"><rect width="56" height="60" fill="#dde7f0"/><circle cx="28" cy="19" r="12"/><path d="M5 59q0-25 23-25t23 25"/></svg><div>Candidate Name<br><strong>Guest student</strong></div></div><div id="legend"></div><h3>Question palette</h3><div id="palette"></div><button id="done">Back to question</button><button id="submit">Submit test</button></aside>
+ </div>
+</main>
+<main id="results" hidden>
+ <p class="overline">PrepareKaro · Demo results</p><h1 id="score" tabindex="-1"></h1>
+ <p id="stats"></p><div class="actions"><a href="cuet-mock-test.html">Preview another stream</a><a href="./#contact">Request Demo</a></div>
+ <h2>Review your answers</h2><div id="answers"></div>
+</main>
+<dialog id="modal" aria-labelledby="title"><h2 id="title"></h2><div id="message"></div><div class="actions"><button id="cancel">Back</button><button id="ok">Start test</button></div></dialog>
+</body></html>

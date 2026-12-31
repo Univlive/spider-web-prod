@@ -1,0 +1,13 @@
+# PrepareKaro
+
+> PrepareKaro offers a CUET test series and live classes for coaching institutes in India. Students take tests and attend classes on a platform with their coaching centre’s name and logo.
+
+## CUET test series
+
+- [Mock tests](https://preparekaro.in/#courses) — 100 full-length mock tests (20 per subject including English, 3 Domains & GAT), topic-wise mock tests and unlimited custom mock tests. Teachers use a photo or paragraph to turn it into a test. Reports show scores and time per question.
+- [Live classes](https://preparekaro.in/#courses) — PrepareKaro’s in-house teachers teach live on the coaching centre’s branded website when the centre needs a subject teacher.
+- [Price per student](https://preparekaro.in/#pricing) — ₹399 per student for the full CUET series. No setup fee. Pay after setup.
+- [CUET student interface preview](https://preparekaro.in/cuet-mock-test.html) — NTA-style interface demo with 30 questions each for Commerce, Science and Humanities. Choose a stream to see the student test screen with sample questions.
+- [Institute FAQs](https://preparekaro.in/#faq) — branding, custom mock tests, live classes and setup.
+- [Request Demo](https://preparekaro.in/#contact)
+- [Support](https://preparekaro.in/#support) — +91 9625394589 · kushagra@preparekaro.in
